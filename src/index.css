@@ -434,13 +434,17 @@ form.auth-form .buttons {
     opacity: 75%;
 }
 
-.loadingEllipse::after {
+.loadingEllipse {
     transition: content 0.5s linear;
-    font-size: 2rem;
+    font-size: 1.5rem;
+    opacity: 0.75;
     font-weight: bold;
     text-align: center;
+}
+.loadingEllipse::after {
     animation: loadingEllipse steps(1, end) 2.5s infinite;
     content:"";
+
 }
 
 @media only screen and (max-width: 767px) {
