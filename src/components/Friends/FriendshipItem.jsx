@@ -46,7 +46,7 @@ const FriendshipItem = ({ friendship }) => {
 	} = useFriends();
 
 	useEffect(() => {
-		setIsSent(friendship.from_id === user.id);
+		setIsSent(String(friendship.from_id) === String(user.id));
 	}, [user, friendship]);
 
 	function fetchUser() {
@@ -99,7 +99,7 @@ const FriendshipItem = ({ friendship }) => {
 				)}
 
 				<button
-                // className="stealth-button"
+					// className="stealth-button"
 					onClick={() =>
 						deleteFriendship(
 							isSent ? friendship.to_id : friendship.from_id,

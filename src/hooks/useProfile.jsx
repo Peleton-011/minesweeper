@@ -39,7 +39,7 @@ function useProfile() {
 			.from("profiles")
 			.update({ user_name: username })
 			.eq("id", user.id);
-		setUpdateUsernameError(error?.message || "");
+		setUpdateUsernameError(error ? error : null);
 	}
 	async function updateUser({ email, password }) {
 		const opts = {};
@@ -47,7 +47,7 @@ function useProfile() {
 		if (password) opts.password = password;
 
 		const { data, error } = await supabase.auth.updateUser(opts);
-		setUpdateUserError(error?.message || "");
+		setUpdateUserError(error ? error : null);
 	}
 
 	async function updateProfile({ email, password, username }) {
@@ -80,7 +80,7 @@ function useProfile() {
 		if (error) {
 			setFetchProfileError(error);
 		}
-		if (!data) setFetchProfileError(new Error("User not found"));
+		setFetchProfileError(!data ? new Error("User not found") : null);
 		return data;
 	}
 
@@ -91,9 +91,8 @@ function useProfile() {
 			.eq("id", id)
 			.single();
 
-		if (error) {
-			setFetchProfileError(error);
-		}
+		setFetchProfileError(error ? error : null);
+
 		if (!data) setFetchProfileError(new Error("Username not found"));
 		return data.user_name;
 	}

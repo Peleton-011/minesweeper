@@ -22,6 +22,9 @@ function useFriends() {
 
 	const { user } = useProfile();
 
+    const [error, setError] = useState(null);
+    const [loading, setLoading] = useState(true);
+
 	useEffect(() => {
 		fetchFriends();
 		// .then(() => console.log(rawFriendships));
@@ -61,13 +64,20 @@ function useFriends() {
 
 	const fetchFriends = async () => {
 		if (!user) return;
+
+        setLoading(true);
 		const { data, error } = await supabase
 			.from("friendships")
 			.select("from_id, to_id, created_at, accepted_at")
 			.or("to_id.eq." + user.id + ", from_id.eq." + user.id);
-		if (error) throw error;
+		if (error) {
+            setError(error);
+            setLoading(false);
+            return;
+        };
 
 		setRawFriendships(data || []);
+        setLoading(false);
 
 		return data;
 	};
@@ -82,8 +92,14 @@ function useFriends() {
 			.eq("id", friend)
 			.single();
 
-		if (friendError) throw friendError;
-		if (friendData.length === 0) throw new Error("User not found");
+		if (friendError) {
+            setError(friendError);
+            return;
+        }
+		if (friendData.length === 0) {
+            setError(new Error("User not found"));
+            return;
+        }
 
 		const recipientId = friendData.id;
 
@@ -97,8 +113,9 @@ function useFriends() {
 			.from("friendships")
 			.insert(newFriendship);
 		if (error) {
-			throw error;
-		} else {
+            setError(error);
+            return;
+        } else {
 			setRawFriendships([
 				...rawFriendships,
 				{ ...newFriendship, createdAt: Date.now(), acceptedAt: null },
@@ -115,9 +132,12 @@ function useFriends() {
 			.eq("from_id", sender)
 			.eq("to_id", user.id);
 
-		if (error) throw error;
-
-		fetchFriends();
+		if (error) {
+            setError(error);
+            return;
+        } else {
+            fetchFriends();
+        }
 
 		return data;
 	};
@@ -127,8 +147,11 @@ function useFriends() {
 		const { data, error } = await supabase
 			.from("friendships")
 			.delete()
-			.or("to_id.eq." + user.id + ", from_id.eq." + user.id);
-		if (error) throw error;
+			.or("to_id.eq." + user.id + ", from_id.eq." + user.id + ", to_id.eq." + id + ", from_id.eq." + id);
+		if (error) {
+            setError(error);
+            return;
+        }
 
 		setRawFriendships(
 			rawFriendships.filter(
@@ -148,7 +171,11 @@ function useFriends() {
 		acceptedFriendships,
 		sentFriendRequests,
 		recievedFriendRequests,
-		fetchFriends,
+		
+        error,
+        loading,
+        
+        fetchFriends,
 		addFriendRequest,
 		acceptFriendRequest,
 		deleteFriendship,

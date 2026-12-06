@@ -124,6 +124,7 @@ const LeaderBoardPage = () => {
 						)
 					}
 					isOffline={false}
+                    isFriends={true}
 				/>
 			);
 		} else if (mode === "world") {
