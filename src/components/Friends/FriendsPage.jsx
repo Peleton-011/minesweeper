@@ -24,18 +24,17 @@ import useFriends from "../../hooks/useFriends.jsx";
 import FriendshipList from "./FriendshipList.jsx";
 
 const ShopPage = () => {
-	const [user, setUser] = useState({});
-	const [authenticated, setAuthenticated] = useState(false);
-
 	const [searchbarOpen, setSearchbarOpen] = useState(false);
 
 	const supabase = useSupabase();
 	const navigate = useNavigate();
-	const { fetchProfileFromUsername, fetchProfileError } = useProfile();
+	const { user, fetchProfileFromUsername, fetchProfileError } = useProfile();
 	const [fetchProfileSuccess, setFetchProfileSuccess] = useState(false);
 	const [searchedProfile, setSearchedProfile] = useState(null);
 
 	const {
+		loading,
+		error,
 		acceptedFriendships,
 		sentFriendRequests,
 		recievedFriendRequests,
@@ -45,30 +44,11 @@ const ShopPage = () => {
 		deleteFriendship,
 	} = useFriends();
 
-	function fetchUser() {
-		supabase.auth.getSession().then(({ data, error }) => {
-			// console.log(session);
-			// console.log(user)
-			if (data.session) {
-				setUser(data.session.user);
-				setAuthenticated(true);
-			} else {
-				setUser(null);
-				setAuthenticated(false);
-			}
-		});
-	}
-
 	function addFriend() {
 		if (fetchProfileSuccess) {
 			addFriendRequest(searchedProfile.id);
 		}
 	}
-
-	useEffect(() => {
-		fetchFriends();
-		fetchUser();
-	}, []);
 
 	return (
 		<div className="menu-wrapper">
@@ -114,28 +94,35 @@ const ShopPage = () => {
 					)}
 				</fieldset>
 			)}
-			{sentFriendRequests.length > 0 && (
-				<FriendshipList
-					elems={sentFriendRequests}
-					title={"Outgoing friend requests"}
-					emptyText={"No friend requests sent"}
-				/>
-			)}
-			{recievedFriendRequests.length > 0 && (
-				<FriendshipList
-					elems={recievedFriendRequests}
-					title={"Incoming friend requests"}
-					emptyText={"No friend requests pending"}
-				/>
-			)}
-			{acceptedFriendships.length > 0 ? (
-				<FriendshipList
-					elems={acceptedFriendships}
-					title={"Current Friends"}
-					emptyText={"No friends ...yet!"}
-				/>
+			{/* <p className="loadingEllipse">Loading</p> */}
+			{loading ? (
+				<p className="loadingEllipse">Loading</p>
 			) : (
-				<h4 className="empty-text">No friends ...yet!</h4>
+				<>
+					{sentFriendRequests.length > 0 && (
+						<FriendshipList
+							elems={sentFriendRequests}
+							title={"Outgoing friend requests"}
+							emptyText={"No friend requests sent"}
+						/>
+					)}
+					{recievedFriendRequests.length > 0 && (
+						<FriendshipList
+							elems={recievedFriendRequests}
+							title={"Incoming friend requests"}
+							emptyText={"No friend requests pending"}
+						/>
+					)}
+					{acceptedFriendships.length > 0 ? (
+						<FriendshipList
+							elems={acceptedFriendships}
+							title={"Current Friends"}
+							emptyText={"No friends ...yet!"}
+						/>
+					) : (
+						<h4 className="empty-text">No friends ...yet!</h4>
+					)}
+				</>
 			)}
 
 			<Link className="button" to={`/`}>
